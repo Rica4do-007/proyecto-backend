@@ -141,3 +141,17 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .pb h3{margin:0 40px 12px 0;font-size:18px}.px{position:absolute;right:12px;top:12px;border:0;background:#f1f1f5;border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:14px}
 .pf{position:relative;padding-bottom:56.25%;height:0;border-radius:10px;overflow:hidden;background:#000}.pf iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .pl{display:inline-block;margin-top:10px;font-size:14px;color:var(--or,#ff5a2c)}
+/* --- Tweaks: red Cancel, logo colour on transparent header, fade-ins --- */
+.cbtn{background:#d62839;color:#fff;border-radius:18px;padding:12px 22px;font:600 20px/1.1 Poppins;box-shadow:inset 0 -8px 12px rgba(0,0,0,.2),0 3px 8px rgba(0,0,0,.25)}
+.cbtn:hover{background:#bf2031}
+header.over .top .logo{color:var(--or);transition:color .7s ease}
+header.over.scrolled .top .logo{color:#fff}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fo{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:no-preference){
+  #app>:not(header){animation:fi .4s ease backwards}
+  .vid,.wc,.cr,.pm{animation:fi .3s ease backwards}
+  .pm{animation:fo .2s ease backwards}
+  button,.btn,.cbtn,[role=tab]{transition:transform .12s,opacity .15s,background-color .2s,box-shadow .2s}
+  button:active,.btn:active,.cbtn:active{transform:scale(.96);opacity:.85}
+}
