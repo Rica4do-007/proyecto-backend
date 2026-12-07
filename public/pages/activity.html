@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DrillUp - Do It Your Way</title>
+    <link rel="stylesheet" href="../styles/base.css">
+    <link rel="stylesheet" href="../styles/pages.css">
+    <!-- Google Fonts: Bebas Neue for sports-like header font -->
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="../logo/drillup.png">
+</head>
+
+<body>
+    <header class="header-section">
+        <!-- Top Header Row -->
+        <div class="header-top-row">
+            <div class="header-left">
+                <a href="javascript:void(0);" id="menuIcon" title="Open Menu" class="hamburger-icon">&#9776;</a>
+                <div class="logo-title">
+                    <img src="../logo/drillup.png" alt="DrillUp Logo" width="35" height="35">
+                    <h1>DRILLUP</h1>
+                </div>
+            </div>
+
+            <div class="header-search">
+                <span class="search-icon">🔍</span>
+                <input type="text" placeholder="" />
+            </div>
+
+            <div class="header-right">
+                <button class="header-icon-btn" title="Language/Region">🌐</button>
+
+                <!-- Clean Auth Container -->
+                <div id="auth-action-container">
+                    <button id="signup-pill-btn" onclick="showAuthView()" class="signup-pill-btn">Sign Up</button>
+                    <button id="profile-icon-btn" onclick="handleProfileClick()" class="profile-icon-btn hidden"
+                        title="Account">
+                        <img src="../icon/profile.png" alt="Profile" width="24" height="24" style="filter: invert(1);">
+                    </button>
+                </div>
+
+                <button class="header-icon-btn" title="Help">❓</button>
+            </div>
+        </div>
+
+        <!-- Navigation Links Row -->
+        <nav id="mobileNav" class="nav-links-row">
+            <a href="index.html">Home <svg class="nav-arrow" viewBox="0 0 24 24">
+                    <path d="M6 9l6 6 6-6" />
+                </svg></a>
+            <a href="about-us.html">About Us <svg class="nav-arrow" viewBox="0 0 24 24">
+                    <path d="M6 9l6 6 6-6" />
+                </svg></a>
+            <a href="services.html">Services <svg class="nav-arrow" viewBox="0 0 24 24">
+                    <path d="M6 9l6 6 6-6" />
+                </svg></a>
+            <a href="activity.html">Activity <svg class="nav-arrow" viewBox="0 0 24 24">
+                    <path d="M6 9l6 6 6-6" />
+                </svg></a>
+            <a href="legal.html">Legal <svg class="nav-arrow" viewBox="0 0 24 24">
+                    <path d="M6 9l6 6 6-6" />
+                </svg></a>
+        </nav>
+        <div class="nav-divider"></div>
+    </header>
+    <main class="activity-page">
+        <section class="activity-header-block">
+            <h1>Activity</h1>
+            <div id="workouts-display-area" class="workouts-display-box">
+                <p id="empty-workouts-msg">Your workouts will appear here once you start creating them</p>
+                <div id="activity-board-grid" class="activity-board-grid hidden">
+                    <section class="board-column" data-category="drills">
+                        <h3>Drills</h3>
+                        <div id="board-drills" class="board-cards"></div>
+                    </section>
+                    <section class="board-column" data-category="calisthenics">
+                        <h3>Calisthenics</h3>
+                        <div id="board-calisthenics" class="board-cards"></div>
+                    </section>
+                    <section class="board-column" data-category="gym">
+                        <h3>Gym</h3>
+                        <div id="board-gym" class="board-cards"></div>
+                    </section>
+                    <section class="board-column" data-category="custom">
+                        <h3>Custom</h3>
+                        <div id="board-custom" class="board-cards"></div>
+                    </section>
+                </div>
+            </div>
+        </section>
+
+        <section class="management-panel-section">
+            <h2>Management Panel</h2>
+            <div class="panel-actions-row">
+                <button type="button" id="toggle-create-workout-btn" class="panel-action-card">
+                    <span>Create your Workout!</span>
+                    <span aria-hidden="true">+</span>
+                </button>
+                <button type="button" id="toggle-progress-btn" class="panel-action-card">
+                    <span>Your Progress</span>
+                    <span aria-hidden="true">→</span>
+                </button>
+            </div>
+
+            <form id="create-workout-form" class="workout-form-panel hidden">
+                <h3>New Workout / Routine Item</h3>
+                <div class="form-row">
+                    <label for="workout-title">Title</label>
+                    <input type="text" id="workout-title" placeholder="e.g., Cone shuttle drills or Pike push-ups"
+                        required>
+                </div>
+                <div class="form-row">
+                    <label for="workout-category">Category</label>
+                    <select id="workout-category">
+                        <option value="drills">Drills</option>
+                        <option value="calisthenics">Calisthenics</option>
+                        <option value="gym">Gym</option>
+                        <option value="custom">Custom (Combine Categories)</option>
+                    </select>
+                </div>
+                <div id="custom-categories-box" class="form-row hidden">
+                    <span>Combine categories:</span>
+                    <div class="checkbox-inline-group">
+                        <label><input type="checkbox" name="customCombo" value="Drills"> Drills</label>
+                        <label><input type="checkbox" name="customCombo" value="Calisthenics"> Calisthenics</label>
+                        <label><input type="checkbox" name="customCombo" value="Gym"> Gym</label>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label for="workout-date">Scheduled Date / Day</label>
+                    <input type="text" id="workout-date" placeholder="e.g., 2026-12-07 or Mon / Wed">
+                </div>
+                <div class="form-row">
+                    <label for="workout-notes">Notes / Sets &amp; Reps</label>
+                    <input type="text" id="workout-notes" placeholder="e.g., 4 x 20s sprint or 3 x 12 reps">
+                </div>
+                <button type="submit" class="primary-submit-btn">Save Workout</button>
+            </form>
+
+            <div id="progress-summary-panel" class="progress-summary-panel hidden">
+                <h3>Your Progress</h3>
+                <div id="progress-stats-content"></div>
+            </div>
+        </section>
+
+        <section class="calendar-section">
+            <h2>Calendar</h2>
+            <div id="workout-calendar-list" class="calendar-box">
+                <p class="muted-note">Scheduled workouts will list here with their date or day.</p>
+            </div>
+        </section>
+
+        <section class="tips-section">
+            <h2>Skill-focused tips for your workout plan</h2>
+            <div class="tips-list">
+                <article class="tip-item">
+                    <h3>Safety</h3>
+                    <p>Warm up joints and movement patterns before max effort, and stop any set if sharp pain
+                        occurs.</p>
+                </article>
+                <article class="tip-item">
+                    <h3>Health</h3>
+                    <p>Balance high-intensity sessions with hydration, sleep, and recovery days to avoid burnout.
+                    </p>
+                </article>
+                <article class="tip-item">
+                    <h3>Focus</h3>
+                    <p>Keep each session targeted around one main goal—technique, stamina, or strength—and log
+                        completion.</p>
+                </article>
+            </div>
+        </section>
+    </main>
+    <script src="../scripts/scripts.js"></script>
+    <script src="../scripts/activity.js"></script>
+</body>

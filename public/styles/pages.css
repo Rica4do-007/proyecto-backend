@@ -271,10 +271,21 @@
 }
 
 /* Soft Background Colors for Top Card Area */
-.service-card.card-cream { background-color: #fdfbf7; }
-.service-card.card-blue { background-color: #f0f7fa; }
-.service-card.card-pink { background-color: #fdf2f2; }
-.service-card.card-orange { background-color: #fcf4ee; }
+.service-card.card-cream {
+    background-color: #fdfbf7;
+}
+
+.service-card.card-blue {
+    background-color: #f0f7fa;
+}
+
+.service-card.card-pink {
+    background-color: #fdf2f2;
+}
+
+.service-card.card-orange {
+    background-color: #fcf4ee;
+}
 
 /* Service Image Styling */
 .service-img {
@@ -323,4 +334,118 @@
 .service-action-btn:hover {
     background: var(--secondary-color);
     color: #ffffff;
+}
+
+/* --------------------- Activity Section Styles --------------------- */
+.header-section {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+    background-color: #ff5722;
+    color: #ffffff;
+}
+
+.header-section a,
+.header-section h1,
+.header-section .hamburger-icon {
+    color: #ffffff;
+}
+
+.header-section .nav-links-row {
+    background-color: #ff5722;
+}
+
+.header-section .nav-arrow {
+    stroke: #ffffff;
+    fill: none;
+}
+
+.hidden {
+    display: none;
+}
+
+.activity-page {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 32px 20px 64px;
+}
+
+.workouts-display-box,
+.calendar-box,
+.progress-summary-panel,
+.workout-form-panel {
+    background: #f6f7fb;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.activity-board-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.board-column {
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 14px;
+}
+
+.workout-card {
+    background: #f0f2f8;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 10px;
+}
+
+.workout-card.is-completed h4 {
+    text-decoration: line-through;
+    opacity: 0.7;
+}
+
+.panel-actions-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.panel-action-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 20px;
+    border-radius: 10px;
+    border: 1px solid #d8dce8;
+    background: #ffffff;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.form-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+.tips-list {
+    display: grid;
+    gap: 14px;
+}
+
+@media (max-width: 900px) {
+    .activity-board-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+
+    .activity-board-grid,
+    .panel-actions-row {
+        grid-template-columns: 1fr;
+    }
 }

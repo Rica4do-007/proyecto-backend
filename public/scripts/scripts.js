@@ -242,3 +242,213 @@ function updateUIState() {
 document.addEventListener("DOMContentLoaded", () => {
     updateUIState();
 });
+
+const WORKOUT_STORAGE_KEY = 'drillup_activity_workouts';
+const BOARD_CATEGORIES = ['drills', 'calisthenics', 'gym', 'custom'];
+
+function loadWorkouts() {
+    try {
+        const raw = localStorage.getItem(WORKOUT_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+    } catch {
+        return [];
+    }
+}
+
+function saveWorkouts(workouts) {
+    localStorage.setItem(WORKOUT_STORAGE_KEY, JSON.stringify(workouts));
+}
+
+function toggleFormVisibility(forceOpen = false) {
+    const form = document.getElementById('create-workout-form');
+    if (!form) return;
+    if (forceOpen) {
+        form.classList.remove('hidden');
+    } else {
+        form.classList.toggle('hidden');
+    }
+}
+
+function toggleProgressVisibility() {
+    const panel = document.getElementById('progress-summary-panel');
+    if (!panel) return;
+    panel.classList.toggle('hidden');
+    renderProgressSummary(loadWorkouts());
+}
+
+function toggleCustomComboBox() {
+    const select = document.getElementById('workout-category');
+    const box = document.getElementById('custom-categories-box');
+    if (!select || !box) return;
+    box.classList.toggle('hidden', select.value !== 'custom');
+}
+
+function handleWorkoutSubmit(event) {
+    event.preventDefault();
+
+    const titleInput = document.getElementById('workout-title');
+    const categorySelect = document.getElementById('workout-category');
+    const dateInput = document.getElementById('workout-date');
+    const notesInput = document.getElementById('workout-notes');
+
+    const title = titleInput ? titleInput.value.trim() : '';
+    if (!title) return;
+
+    const category = categorySelect ? categorySelect.value : 'drills';
+    const selectedCombos = Array.from(
+        document.querySelectorAll('input[name="customCombo"]:checked')
+    ).map(input => input.value);
+
+    const newWorkout = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        title,
+        category: BOARD_CATEGORIES.includes(category) ? category : 'drills',
+        customCombo: category === 'custom'
+            ? (selectedCombos.length ? selectedCombos.join(' + ') : 'Custom Mix')
+            : '',
+        scheduleDate: dateInput ? dateInput.value.trim() : '',
+        notes: notesInput ? notesInput.value.trim() : '',
+        completed: false
+    };
+
+    const workouts = loadWorkouts();
+    workouts.push(newWorkout);
+    saveWorkouts(workouts);
+
+    if (titleInput) titleInput.value = '';
+    if (dateInput) dateInput.value = '';
+    if (notesInput) notesInput.value = '';
+    document.querySelectorAll('input[name="customCombo"]').forEach(cb => {
+        cb.checked = false;
+    });
+
+    renderAllActivityViews();
+}
+
+function toggleWorkoutCompleted(id) {
+    const workouts = loadWorkouts().map(item =>
+        item.id === id ? { ...item, completed: !item.completed } : item
+    );
+    saveWorkouts(workouts);
+    renderAllActivityViews();
+}
+
+function deleteWorkout(id) {
+    const workouts = loadWorkouts().filter(item => item.id !== id);
+    saveWorkouts(workouts);
+    renderAllActivityViews();
+}
+
+function renderWorkoutBoard(workouts) {
+    const emptyMsg = document.getElementById('empty-workouts-msg');
+    const boardGrid = document.getElementById('activity-board-grid');
+    if (!emptyMsg || !boardGrid) return;
+
+    if (workouts.length === 0) {
+        emptyMsg.classList.remove('hidden');
+        boardGrid.classList.add('hidden');
+        return;
+    }
+
+    emptyMsg.classList.add('hidden');
+    boardGrid.classList.remove('hidden');
+
+    BOARD_CATEGORIES.forEach(cat => {
+        const columnEl = document.getElementById(`board-${cat}`);
+        if (!columnEl) return;
+
+        const items = workouts.filter(w => w.category === cat);
+        if (items.length === 0) {
+            columnEl.innerHTML = `<p class="muted-note">No items yet</p>`;
+            return;
+        }
+
+        columnEl.innerHTML = items.map(item => `
+            <div class="workout-card ${item.completed ? 'is-completed' : ''}">
+                <h4>${escapeHtml(item.title)}</h4>
+                ${item.customCombo ? `<span class="combo-pill">${escapeHtml(item.customCombo)}</span>` : ''}
+                ${item.scheduleDate ? `<p class="workout-meta"><strong>When:</strong> ${escapeHtml(item.scheduleDate)}</p>` : ''}
+                ${item.notes ? `<p class="workout-meta">${escapeHtml(item.notes)}</p>` : ''}
+                <div class="workout-card-actions">
+                    <button type="button" onclick="toggleWorkoutCompleted('${item.id}')">
+                        ${item.completed ? 'Completed ✓' : 'Mark Done'}
+                    </button>
+                    <button type="button" onclick="deleteWorkout('${item.id}')">Delete</button>
+                </div>
+            </div>
+        `).join('');
+    });
+}
+
+function renderProgressSummary(workouts) {
+    const container = document.getElementById('progress-stats-content');
+    if (!container) return;
+
+    const total = workouts.length;
+    const completed = workouts.filter(w => w.completed).length;
+    const countsByCategory = BOARD_CATEGORIES.reduce((acc, cat) => {
+        acc[cat] = workouts.filter(w => w.category === cat).length;
+        return acc;
+    }, {});
+
+    container.innerHTML = `
+        <p><strong>Completed:</strong> ${completed} / ${total} workouts</p>
+        <p>
+            <strong>By Board:</strong>
+            Drills (${countsByCategory.drills}),
+            Calisthenics (${countsByCategory.calisthenics}),
+            Gym (${countsByCategory.gym}),
+            Custom (${countsByCategory.custom})
+        </p>
+    `;
+}
+
+function renderWorkoutCalendar(workouts) {
+    const calContainer = document.getElementById('workout-calendar-list');
+    if (!calContainer) return;
+
+    const scheduled = workouts.filter(w => w.scheduleDate);
+    if (scheduled.length === 0) {
+        calContainer.innerHTML = `<p class="muted-note">Add a date or day when creating a workout to see it scheduled here.</p>`;
+        return;
+    }
+
+    calContainer.innerHTML = `
+        <ul class="calendar-schedule-list">
+            ${scheduled.map(item => `
+                <li>
+                    <strong>${escapeHtml(item.scheduleDate)}</strong> — ${escapeHtml(item.title)}
+                    <em>(${escapeHtml(item.customCombo || item.category)})</em>
+                </li>
+            `).join('')}
+        </ul>
+    `;
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function renderAllActivityViews() {
+    const workouts = loadWorkouts();
+    renderWorkoutBoard(workouts);
+    renderProgressSummary(workouts);
+    renderWorkoutCalendar(workouts);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const createBtn = document.getElementById('toggle-create-workout-btn');
+    const progressBtn = document.getElementById('toggle-progress-btn');
+    const categorySelect = document.getElementById('workout-category');
+    const workoutForm = document.getElementById('create-workout-form');
+
+    if (createBtn) createBtn.addEventListener('click', () => toggleFormVisibility(false));
+    if (progressBtn) progressBtn.addEventListener('click', toggleProgressVisibility);
+    if (categorySelect) categorySelect.addEventListener('change', toggleCustomComboBox);
+    if (workoutForm) workoutForm.addEventListener('submit', handleWorkoutSubmit);
+
+    renderAllActivityViews();
+});
