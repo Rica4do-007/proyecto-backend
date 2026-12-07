@@ -1,14 +1,15 @@
 const express = require('express');
 const router = express.Router();
 const authControllers = require('../controllers/authControllers');
+const auth = require('../middlewares/authMiddleware');
 
-// Part 3 - Step 6: Routes for the Users Module
-// Registration route: POST /app/auth/register
-router.post('/register', authControllers.registerUser);
+// Public
+router.post('/register', authControllers.registerUser); // POST /app/auth/register
+router.post('/login', authControllers.login);            // POST /app/auth/login
 
-// Part 3 - Step 7: Authentication routes
-// Login route: POST /app/auth/login
-router.post('/login', authControllers.login);
+// Protected (require a token)
+router.get('/me', auth, authControllers.getMe);           // GET    /app/auth/me
+router.put('/me', auth, authControllers.updateMe);        // PUT    /app/auth/me
+router.delete('/me', auth, authControllers.deleteMe);     // DELETE /app/auth/me
 
-// Export the router for use in app.js (Part 2)
 module.exports = router;

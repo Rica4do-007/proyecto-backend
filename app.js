@@ -1,55 +1,56 @@
+require('dotenv').config(); // Primero: carga el .env antes de usar process.env
 const path = require('path');
 const cors = require('cors');
 const express = require('express');
-const connectDB = require('./src/config/db');
-const auth = require('./src/middlewares/authMiddleware');
-require('dotenv').config();
+const conectarDB = require('./src/config/db');
 
 const app = express();
 const landingPage = path.join(__dirname, 'public', 'pages', 'index.html');
 
-// 1. Conexión a la base de datos (Parte 1: Configuración de MongoDB)
-// Esta parte asegura que los modelos de la Parte 3 y 4 funcionen correctamente.
-connectDB();
+// 1. Conexión a MongoDB
+conectarDB();
 
-// 2. Importar rutas para los módulos del proyecto
+// 2. Rutas de los módulos
 const authRoutes = require('./src/routes/authRoutes');
 const tasksRoutes = require('./src/routes/tasksRoutes');
+const videosRoutes = require('./src/routes/videosRoutes');
 
-// 3. Middleware para procesar JSON (Requisito para los Pasos 6, 7, 8, 9 y 11)
-// Permite que el servidor lea el "Body" de tus comandos en PowerShell.
+// 3. Middlewares
 app.use(cors());
-app.use(express.json());
+// Límite mayor a los 100kb por defecto: las rutinas guardan imágenes reducidas en base64
+app.use(express.json({ limit: '5mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
-// 4. Ruta de salud (Parte 2 - Paso 2: Verificar que el servidor funciona)
-// Captura recomendada: Ejecuta un GET a /app/health para mostrar { status: "ok" }
+// 4. Página principal y ruta de salud
 app.get('/', (req, res) => {
-    res.sendFile(landingPage);
+  res.sendFile(landingPage);
 });
 
 app.get('/app/health', (req, res) => {
-    res.json({ status: "ok" });
+  res.json({ status: 'ok' });
 });
 
-// 5. Definición de rutas principales
-// Users module (Part 3) and Tasks module (Part 4 - CRUD)
-app.use('/app/auth', authRoutes);
-app.use('/app/tasks', tasksRoutes);
+// 5. Rutas de la API
+app.use('/app/auth', authRoutes);     // registro, login, perfil, borrar cuenta
+app.use('/app/tasks', tasksRoutes);   // CRUD de rutinas (workouts)
+app.use('/app/videos', videosRoutes); // biblioteca de videos
 
-// 6. Manejo de rutas no encontradas (Parte 6: Manejo de Errores)
-// Captura recomendada: Intenta acceder a una ruta que no existe para mostrar el formato JSON de error.
+// 6. Ruta no encontrada
 app.use((req, res) => {
-    res.status(404).json({
-        error: true,
-        message: "Ruta no encontrada"
-    });
+  res.status(404).json({ error: true, message: 'Ruta no encontrada' });
 });
 
-// 7. Configuración del puerto y encendido (Paso 1: Levantar el servidor)
-// Al llamar a este archivo app.js, el log confirmará que el proceso inició con éxito.
+// 7. Manejo de errores generales (por ejemplo JSON mal formado o body demasiado grande)
+app.use((err, req, res, next) => {
+  const status = err.status || err.statusCode || 500;
+  res.status(status).json({
+    error: true,
+    message: status === 413 ? 'Request too large' : status === 400 ? 'Invalid request body' : 'Server error'
+  });
+});
+
+// 8. Encender el servidor
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
+  console.log(`Server running on port ${PORT}`);
 });
-// connection test

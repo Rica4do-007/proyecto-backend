@@ -1,0 +1,4 @@
+/* DrillUp - services page: the 'box' (cart) is front-end only. */
+var BOX = [];
+function prodCard(p, i) { return '<article class="pc"><div class="im" style="background:' + p[4] + '">' + p[3] + '</div><h3>' + p[0] + '</h3><p>' + p[1] + '</p><div class="pr">' + (p[2] ? '$' + p[2].toFixed(2) : 'Free with sign-up') + '</div><button class="add" aria-pressed="false" onclick="toggleBox(' + i + ',this)">Add to box</button></article>' }
+function toggleBox(i, b) { var k = BOX.indexOf(i); if (k < 0) BOX.push(i); else BOX.splice(k, 1); b.setAttribute('aria-pressed', k < 0); b.textContent = k < 0 ? 'Added' : 'Add to box'; var t = BOX.reduce(function (s, j) { return s + PRODS[j][2] }, 0); document.getElementById('boxbar').textContent = BOX.length ? 'Your box: ' + BOX.length + ' item' + (BOX.length > 1 ? 's' : '') + ', $' + t.toFixed(2) : 'Your box is empty' }
